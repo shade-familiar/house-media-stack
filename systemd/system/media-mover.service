@@ -1,0 +1,16 @@
+[Unit]
+Description=House download pipeline: claim, scan, check and publish finished downloads
+After=remote-fs.target
+
+[Service]
+Type=oneshot
+User=mediamover
+Group=media
+# group-writable folders and files on a local disk, so qBittorrent (group media) and the mover share them
+UMask=0002
+ExecStart=/usr/bin/python3 /usr/local/lib/mediamover/media_mover.py
+ProtectSystem=strict
+ReadWritePaths=/mnt/unas-media-rw /var/lib/mediamover
+IPAddressAllow=10.0.0.10/32 127.0.0.1/32 172.16.0.0/12
+CapabilityBoundingSet=
+NoNewPrivileges=yes

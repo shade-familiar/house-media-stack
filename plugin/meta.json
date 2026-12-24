@@ -1,0 +1,11 @@
+{
+  "category": "General",
+  "description": "Add adult movie and TV discovery cards to normal Jellyfin search.",
+  "guid": "ae9c90aa-7282-47ea-87e3-19d7bd4cde69",
+  "name": "House Search",
+  "targetAbi": "12.4.0.0",
+  "version": "1.0.0.0",
+  "status": "Active",
+  "autoUpdate": false,
+  "assemblies": ["Jellyfin.Plugin.HouseSearch.dll"]
+}

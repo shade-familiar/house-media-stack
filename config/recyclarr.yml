@@ -1,0 +1,82 @@
+# yaml-language-server: $schema=https://schemas.recyclarr.dev/v8/config-schema.json
+# TRaSH Guides profiles for the house auto-search. Run by
+# `autosearch.py setup` through a one-shot Recyclarr 8 container in the VPN namespace; never a daemon.
+# Upgrades stay off: the mover is the only library writer, and Radarr/Sonarr never replace a file.
+# The house's own "DV without HDR fallback" format (for a screen without Dolby Vision) is scored
+# by autosearch.py after this runs, so it is kept out of the score reset.
+# Anime gets TRaSH's [Anime] Remux-1080p in both apps; autosearch.py routes a title to it. The
+# size definitions stay the movie/series ones (one set per app), and 720p is the floor, as everywhere else.
+# 720p is a fallback under 1080p in both profiles: Radarr and Sonarr rank quality
+# before anything else, so 1080p wins whenever one passes, and autosearch.py warns when it grabs a 720p.
+radarr:
+  house-radarr:
+    base_url: http://127.0.0.1:7878
+    api_key: !secret radarr_key
+    quality_definition:
+      type: movie
+    quality_profiles:
+      - trash_id: d1d67249d3890e49bc12e275d989a7e9  # HD Bluray + WEB
+        qualities:  # top is preferred; the guide's other qualities stay disabled below these
+          - name: Bluray-1080p
+          - name: WEB 1080p
+            qualities: [WEBDL-1080p, WEBRip-1080p]
+          - name: Bluray-720p
+          - name: WEB 720p
+            qualities: [WEBDL-720p, WEBRip-720p]
+        upgrade:
+          allowed: false
+        reset_unmatched_scores:
+          enabled: true
+          except:
+            - DV without HDR fallback
+      - trash_id: 722b624f9af1e492284c4bc842153a38  # [Anime] Remux-1080p
+        qualities:  # TRaSH's order; below 720p is dropped, the same floor as the other profiles
+          - name: Remux 1080p
+            qualities: [Remux-1080p, Bluray-1080p]
+          - name: WEB 1080p
+            qualities: [HDTV-1080p, WEBRip-1080p, WEBDL-1080p]
+          - name: Bluray-720p
+          - name: WEB 720p
+            qualities: [HDTV-720p, WEBRip-720p, WEBDL-720p]
+        upgrade:
+          allowed: false
+        reset_unmatched_scores:
+          enabled: true
+          except:
+            - DV without HDR fallback
+
+sonarr:
+  house-sonarr:
+    base_url: http://127.0.0.1:8989
+    api_key: !secret sonarr_key
+    quality_definition:
+      type: series
+    quality_profiles:
+      - trash_id: 72dae194fc92bf828f32cde7744e51a1  # WEB-1080p
+        qualities:  # top is preferred; the guide's other qualities stay disabled below these
+          - name: WEB 1080p
+            qualities: [WEBDL-1080p, WEBRip-1080p]
+          - name: WEB 720p
+            qualities: [WEBDL-720p, WEBRip-720p]
+          - name: Bluray-720p
+        upgrade:
+          allowed: false
+        reset_unmatched_scores:
+          enabled: true
+          except:
+            - DV without HDR fallback
+      - trash_id: 20e0fc959f1f1704bed501f23bdae76f  # [Anime] Remux-1080p
+        qualities:  # TRaSH's order; below 720p is dropped, the same floor as the other profiles
+          - name: Bluray 1080p
+            qualities: [Bluray-1080p Remux, Bluray-1080p]
+          - name: WEB 1080p
+            qualities: [HDTV-1080p, WEBRip-1080p, WEBDL-1080p]
+          - name: Bluray-720p
+          - name: WEB 720p
+            qualities: [HDTV-720p, WEBRip-720p, WEBDL-720p]
+        upgrade:
+          allowed: false
+        reset_unmatched_scores:
+          enabled: true
+          except:
+            - DV without HDR fallback

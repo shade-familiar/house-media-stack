@@ -1,0 +1,14 @@
+[Unit]
+Description=House auto-search switch: Prowlarr, Radarr, Sonarr and the test feed in the VPN namespace
+Requires=docker.service
+After=docker.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStartPre=/bin/sh -c 'test "$(/usr/bin/docker inspect -f "{{.State.Health.Status}}" vpn)" = healthy'
+ExecStart=/usr/bin/docker compose -f /data/arr/compose.yml up -d
+ExecStartPost=/usr/bin/systemctl --user -M media@ start autosearch-sync.timer
+ExecStop=-/usr/bin/systemctl --user -M media@ stop autosearch-sync.timer
+ExecStop=/usr/bin/docker compose -f /data/arr/compose.yml stop
+TimeoutStartSec=300

@@ -1,0 +1,32 @@
+[
+ {
+  "title": "Pioneer.One.S01E01.1080p.WEB-DL.AAC2.0.H.264-HOUSETEST",
+  "file": "pioneer-one-s01e01.torrent",
+  "size": 499618115,
+  "hash": "ece2e9ea5f8636917f74f5c7cec001a6d710c60f",
+  "tvdb": 170551,
+  "season": 1,
+  "episode": 1,
+  "series": "Pioneer One"
+ },
+ {
+  "title": "Pioneer.One.S01E02.1080p.WEB-DL.AAC2.0.H.264-HOUSETEST",
+  "file": "pioneer-one-s01e02.torrent",
+  "size": 499419345,
+  "hash": "58819d4a21af332159eaf4cac6eac8fae90bde25",
+  "tvdb": 170551,
+  "season": 1,
+  "episode": 2,
+  "series": "Pioneer One"
+ },
+ {
+  "title": "Pioneer.One.S01.1080p.WEB-DL.AAC2.0.H.264-HOUSETEST",
+  "file": "pioneer-one-s01.torrent",
+  "size": 2996723069,
+  "hash": "4532b2e7c271a5015c7551c2d99e9f6de42ad9e8",
+  "tvdb": 170551,
+  "season": 1,
+  "episode": null,
+  "series": "Pioneer One"
+ }
+]

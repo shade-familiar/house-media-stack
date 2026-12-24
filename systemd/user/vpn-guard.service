@@ -1,0 +1,12 @@
+[Unit]
+Description=VPN guard: stop all torrents while the Mullvad tunnel is down, keep qBittorrent on the VPN network
+
+[Service]
+Type=simple
+Environment=PATH=/usr/local/bin:/usr/bin:/bin
+ExecStart=/usr/bin/python3 /data/vpn/bin/vpn_guard.py
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=default.target

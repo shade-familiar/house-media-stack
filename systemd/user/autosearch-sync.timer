@@ -1,0 +1,7 @@
+# Started and stopped only by the root switch house-autosearch.service; never enabled on its own.
+[Unit]
+Description=House auto-search sync every 2 minutes while the switch is on
+
+[Timer]
+OnActiveSec=1min
+OnUnitActiveSec=2min

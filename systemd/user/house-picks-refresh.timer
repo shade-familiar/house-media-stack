@@ -1,0 +1,9 @@
+[Unit]
+Description=Jellyfin discovery rows refresh nightly at 4:00am Pacific
+
+[Timer]
+OnCalendar=*-*-* 04:00:00 America/Vancouver
+Persistent=true
+
+[Install]
+WantedBy=timers.target

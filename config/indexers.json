@@ -1,0 +1,83 @@
+{
+  "_about": "Real sites for the house auto-search. Core sites are searched every time, backups only when the core finds no passing 1080p release. Each tier syncs to Radarr/Sonarr through its own Prowlarr sync profile: core has interactive search on, backups have every search off until autosearch.py turns them on for one fallback search. Both need 5 seeders. Applied by `autosearch.py setup` or `autosearch.py indexers`. The switch stays owner's.",
+  "min_seeders": 5,
+  "sync_profiles": {
+    "core": "House core",
+    "backup": "House backup"
+  },
+  "core_priority": 10,
+  "backup_priority": 40,
+  "solver": {
+    "name": "FlareSolverr",
+    "host": "http://127.0.0.1:8191/",
+    "tag": "flaresolverr",
+    "timeout": 60
+  },
+  "sites": [
+    {
+      "name": "Knaben",
+      "impl": "Knaben",
+      "tier": "core"
+    },
+    {
+      "name": "The Pirate Bay",
+      "definition": "thepiratebay",
+      "tier": "core"
+    },
+    {
+      "name": "TorrentDownloads",
+      "definition": "torrentdownloads",
+      "tier": "core",
+      "solver": true,
+      "note": "Cloudflare-blocked from Mullvad on every mirror; works through the solver (589 trial queries, 0 failed)"
+    },
+    {
+      "name": "Nyaa.si",
+      "definition": "nyaasi",
+      "tier": "core",
+      "fields": {
+        "filter-id": 1,
+        "sonarr_compatibility": true,
+        "prefer_magnet_links": true
+      }
+    },
+    {
+      "name": "EZTV",
+      "definition": "eztv",
+      "tier": "backup",
+      "solver": true
+    },
+    {
+      "name": "1337x",
+      "definition": "1337x",
+      "tier": "backup",
+      "solver": true
+    },
+    {
+      "name": "Anime Tosho",
+      "definition": "animetosho-xyz",
+      "tier": "backup",
+      "fields": {
+        "sonarr_compatibility": true
+      }
+    }
+  ],
+  "_optional": [
+    {
+      "name": "ExtraTorrent.st",
+      "definition": "extratorrent-st",
+      "tier": "optional",
+      "solver": true,
+      "note": "Widest category map; needs FlareSolverr; not in the trial. Copy into sites only if you want it searched."
+    },
+    {
+      "name": "RuTracker",
+      "definition": "rutracker",
+      "tier": "optional",
+      "solver": true,
+      "needs_account": true,
+      "note": "Deep, high-quality catalogue; needs FlareSolverr and an account; often Russian dubs. Not in the trial."
+    }
+  ],
+  "_trial": "Search-only trial, 32 titles: docs/site-shortlist.md. TorrentDownload was tried as a no-solver swap and dropped: 10 of 10 queries failed (429 Too Many Requests)."
+}

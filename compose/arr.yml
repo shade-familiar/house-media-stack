@@ -1,0 +1,79 @@
+# Auto-search: Prowlarr, Radarr and Sonarr inside the VPN container's network. Off until you run
+# `./setup.sh search-on`. The local test feed (testfeed below) needs no outside site.
+#
+# Never `docker compose up` this file directly: the switch is `sudo systemctl start|stop house-autosearch.service`,
+# which also starts or stops the coordinator's sync timer. Every container is `restart: "no"`, so a reboot or a
+# Docker restart leaves it off.
+#
+# Safety shape:
+#   * every container shares the VPN container's network namespace (network_mode container:vpn): no route out but
+#     the Mullvad tunnel, gluetun's firewall, no LAN access (F2 iptables), and no published ports at all. The
+#     coordinator reaches the APIs with `docker exec ... curl 127.0.0.1:<port>`;
+#   * the library is mounted read-only and Downloads not at all: Radarr and Sonarr never move, rename or delete a
+#     file. media_mover.py stays the only writer (claim, ClamAV, structure checks, publish);
+#   * labelled house.vpn-namespace=1 so vpn_guard.py recreates them after gluetun is recreated, but only while the
+#     switch is on (it stops them otherwise).
+# Images pinned by digest to the versions tested: Prowlarr 3.1.0.5799-ls172, Radarr 7.0.3.10918-ls330,
+# Sonarr 4.0.20.3014-ls9, python 3.12-alpine, FlareSolverr v3.5.2.
+name: autosearch
+
+x-common: &common
+  network_mode: container:vpn
+  restart: "no"
+  security_opt: ["no-new-privileges:true"]
+  labels:
+    house.vpn-namespace: "1"
+  environment:
+    PUID: "1000"
+    PGID: "1000"
+    TZ: America/Vancouver
+
+services:
+  prowlarr:
+    <<: *common
+    image: lscr.io/linuxserver/prowlarr@sha256:425932f2e287921add8ce5378730de5120e4375f697006d948f1cd6abc209f67
+    container_name: prowlarr
+    volumes:
+      - /data/arr/prowlarr:/config
+
+  radarr:
+    <<: *common
+    image: lscr.io/linuxserver/radarr@sha256:aadd795db4c32fd8a94afce373491d37e8030a1c876b845b5eb37f18e79b9bda
+    container_name: radarr
+    volumes:
+      - /data/arr/radarr:/config
+      - /mnt/unas-media/Movies:/movies:ro
+      - /mnt/unas-media/Kids:/kids:ro
+
+  sonarr:
+    <<: *common
+    image: lscr.io/linuxserver/sonarr@sha256:b1741c12b620ed9345bafd5b0266c28ac8c44b46a3ee8548ab0f15c501d54156
+    container_name: sonarr
+    volumes:
+      - /data/arr/sonarr:/config
+      - /mnt/unas-media/Shows:/tv:ro
+      - /mnt/unas-media/Kids:/kids:ro
+
+  testfeed:
+    <<: *common
+    image: python@sha256:bc21b0346f531d55bcf3759f1f03df668fa0f0ba6bb1f5fa50f395f9dd680ea7
+    container_name: testfeed
+    user: "1000:1000"
+    read_only: true
+    command: ["python3", "/feed/server.py"]
+    volumes:
+      - /data/arr/testfeed:/feed:ro
+
+  # Cloudflare solver for the backup sites that sit behind Cloudflare (EZTV, 1337x). Same namespace as
+  # Prowlarr, so it leaves through the same Mullvad IP (the Servarr wiki requires that), and it listens on loopback
+  # only. FlareSolverr v3.5.2.
+  flaresolverr:
+    <<: *common
+    image: ghcr.io/flaresolverr/flaresolverr@sha256:c80ae007ce2ccdcd217a12426e4f039ef763ff90738c808d38810c3e59323767
+    container_name: flaresolverr
+    shm_size: "512m"
+    environment:
+      TZ: America/Vancouver
+      HOST: 127.0.0.1
+      PORT: "8191"
+      LOG_LEVEL: info

@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- dotnet build -p:JellyfinDir=<folder holding the server's own DLLs>; they are referenced, never copied. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <AssemblyVersion>1.0.0.0</AssemblyVersion>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <Reference Include="$(JellyfinDir)/Jellyfin.Api.dll;$(JellyfinDir)/Jellyfin.Data.dll;$(JellyfinDir)/Jellyfin.Database.Implementations.dll;$(JellyfinDir)/Jellyfin.Extensions.dll;$(JellyfinDir)/MediaBrowser.Common.dll;$(JellyfinDir)/MediaBrowser.Controller.dll;$(JellyfinDir)/MediaBrowser.Model.dll" Private="false" />
+  </ItemGroup>
+  <Target Name="RequireJellyfinDir" BeforeTargets="ResolveAssemblyReferences" Condition="'$(JellyfinDir)' == ''">
+    <Error Text="Pass -p:JellyfinDir=&lt;folder holding the server's Jellyfin DLLs&gt;." />
+  </Target>
+</Project>

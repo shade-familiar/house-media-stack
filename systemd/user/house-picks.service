@@ -1,0 +1,13 @@
+[Unit]
+Description=Jellyfin search, hearts and the Downloading row (10.0.0.10:8799)
+
+[Service]
+Type=simple
+Environment=PATH=/usr/local/bin:/usr/bin:/bin
+ExecStart=/usr/bin/python3 -B -u /data/arr/house/house.py serve
+Restart=on-failure
+RestartSec=5
+KillMode=process
+
+[Install]
+WantedBy=default.target

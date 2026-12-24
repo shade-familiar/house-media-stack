@@ -1,0 +1,14 @@
+# Used only by `autosearch.py setup`, layered on arr.yml. Radarr and Sonarr refuse a root folder they can't write, and
+# the library is read-only to them. So setup starts each one briefly with these empty, writable stand-ins at the same
+# paths, adds its root folders, and recreates it from arr.yml alone with the read-only library mounts.
+# Compose merges volumes by their path in the container, so these replace the read-only ones while they run.
+services:
+  radarr:
+    volumes:
+      - /data/arr/commission/movies:/movies
+      - /data/arr/commission/kids:/kids
+
+  sonarr:
+    volumes:
+      - /data/arr/commission/tv:/tv
+      - /data/arr/commission/kids:/kids

@@ -1,0 +1,42 @@
+# House download stack: Mullvad (gluetun) with qBittorrent inside its network namespace.
+# Images pinned by digest to the versions tested (gluetun a9a52e9, qBittorrent 5.3.1-ls493).
+# Update: pull new digests, `docker compose -f /data/vpn/compose.yml up -d`, then re-run the VPN and kill-switch checks.
+name: vpn
+services:
+  vpn:
+    image: qmcgaw/gluetun@sha256:44156eaaae4641b36d24dad43146c8d37a7d003f320985e8123e54ba467d0f92
+    container_name: vpn
+    cap_add: [NET_ADMIN]
+    devices: ["/dev/net/tun:/dev/net/tun"]
+    env_file: /data/vpn/gluetun.env
+    environment:
+      TZ: America/Vancouver
+    ports: ["10.0.0.10:8090:8090"]
+    volumes:
+      # F2: the VPN namespace may answer LAN clients (web UI) but never opens new connections into the LAN.
+      - /data/vpn/gluetun-iptables:/iptables:ro
+    restart: unless-stopped
+
+  qbittorrent:
+    image: lscr.io/linuxserver/qbittorrent@sha256:f9ce3b344bcbb2b5921392879a2a8347fe03b52ee4c66fbe35ef5bc526545a5c
+    container_name: qbittorrent
+    network_mode: service:vpn
+    depends_on:
+      vpn:
+        condition: service_healthy
+        restart: true
+    environment:
+      PUID: "1000"
+      PGID: "989"           # media group: write access to the UNAS rw mount (N4)
+      UMASK: "002"          # group-writable files, so the mover (group media) can move and delete them on a local disk
+      TZ: America/Vancouver
+      WEBUI_PORT: "8090"
+      TORRENTING_PORT: "6881"
+    volumes:
+      - /data/vpn/qbittorrent:/config
+      - /mnt/unas-media-rw/Downloads:/downloads
+      # Seed from the library: the share's READ-ONLY mount (jellyfin-reader login), so a torrent the mover
+      # hands back can share the published files but never change or delete them. See media_mover.py.
+      - /mnt/unas-media:/library:ro
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped

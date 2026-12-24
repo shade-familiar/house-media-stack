@@ -1,0 +1,35 @@
+# secrets and live config
+.env
+.env.*
+!.env.example
+*.env
+!*.env.example
+!settings.example.env
+secrets.yml
+*.key
+*.cred
+qbittorrent.conf
+gluetun.env
+
+# runtime state and mounts
+/data/
+/mnt/
+/var/
+state/
+*.log
+*.tmp
+*.part
+
+# python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# local media and downloads
+downloads/
+*.mkv
+*.mp4
+*.avi
+*.mov
+*.webm

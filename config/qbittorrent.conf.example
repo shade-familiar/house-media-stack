@@ -1,0 +1,39 @@
+# qBittorrent 5.x settings, in its own file format. On the first install only, setup.sh writes this to
+# /data/vpn/qbittorrent/qBittorrent/qBittorrent.conf with the web password added, so later changes made in
+# qBittorrent stay. Never commit the real file: it holds the password hash. (setup.sh drops these # lines.)
+[LegalNotice]
+Accepted=true
+
+[AutoRun]
+enabled=false
+OnTorrentAdded\Enabled=false
+
+[BitTorrent]
+ExcludedFileNamesEnabled=true
+Session\AddTorrentStopped=false
+Session\AnonymousModeEnabled=true
+Session\DefaultSavePath=/downloads/complete/movies
+Session\ExcludedFileNames=*.exe, *.scr, *.bat, *.cmd, *.com, *.pif, *.lnk, *.msi, *.msix, *.ps1, *.vbs, *.vbe, *.js, *.jse, *.wsf, *.hta, *.jar, *.apk, *.dll, *.sys, *.reg, *.cpl, *.scf, *.url, *.zip, *.rar, *.7z, *.iso, *.img, *.dmg, *.sh, *.py, *.html, *.htm
+Session\GlobalMaxRatio=1
+Session\GlobalMaxSeedingMinutes=1440
+Session\Interface=tun0
+Session\InterfaceName=tun0
+Session\LSDEnabled=false
+Session\MaxActiveDownloads=3
+Session\Port=6881
+Session\QueueingSystemEnabled=true
+Session\TempPath=/downloads/incomplete/
+Session\TempPathEnabled=true
+
+[Network]
+PortForwardingEnabled=false
+
+[WebUI]
+Address=*
+BanDuration=3600
+HostHeaderValidation=true
+LocalHostAuth=true
+MaxAuthenticationFailCount=5
+Port=8090
+ServerDomains="10.0.0.10;media-host;localhost"
+Username=admin

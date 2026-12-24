@@ -1,0 +1,8 @@
+[Unit]
+Description=Jellyfin discovery rows: nightly refresh of Trending and Popular
+
+[Service]
+Type=oneshot
+Environment=PATH=/usr/local/bin:/usr/bin:/bin
+ExecStart=/usr/bin/python3 -B -u /data/arr/house/house.py refresh
+TimeoutStartSec=3h

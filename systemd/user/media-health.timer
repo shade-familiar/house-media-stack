@@ -1,0 +1,9 @@
+[Unit]
+Description=Home movie pipeline health check every 10 minutes
+
+[Timer]
+OnBootSec=10min
+OnUnitActiveSec=10min
+
+[Install]
+WantedBy=timers.target

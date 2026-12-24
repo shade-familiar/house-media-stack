@@ -1,0 +1,24 @@
+# House Jellyfin ("Home Media").
+# N2: Jellyfin sees only the three library folders, read-only, through the jellyfin-reader UNAS login
+# (/mnt/unas-media is mounted ro with /etc/samba/unas-media-ro.cred). Never Downloads or Quarantine.
+# Image pinned by digest to Jellyfin 12.4.0.
+name: jellyfin
+services:
+  jellyfin:
+    image: jellyfin/jellyfin@sha256:fea863d0cd9ec445985d9c75fc6ed64e38a1d2766cf0c250a33d553f4fc1b771
+    container_name: jellyfin
+    user: "1000:1000"
+    group_add: ["993"]          # render group, for Intel Quick Sync on renderD128
+    network_mode: host          # DLNA/auto-discovery for the Roku; listens on 8096
+    devices: ["/dev/dri/renderD128:/dev/dri/renderD128"]
+    environment:
+      TZ: America/Vancouver
+      JELLYFIN_PublishedServerUrl: http://10.0.0.10:8096
+    volumes:
+      - /data/jellyfin/config:/config
+      - /data/jellyfin/cache:/cache
+      - /mnt/unas-media/Movies:/media/Movies:ro
+      - /mnt/unas-media/Shows:/media/Shows:ro
+      - /mnt/unas-media/Kids:/media/Kids:ro
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
